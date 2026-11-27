@@ -55,7 +55,15 @@
       "link": "https://qrmagicstudio.netlify.app/",
       "desc": "Transform any link into a beautiful, customizable QR code with modern templates, custom shapes, background styles, logo overlays, and instant multi-format export.",
       "category": "Web"
+    },
+    {
+      "id": 1795794699488,
+      "title": "birthday-bliss",
+      "img": "assets/birthday.png",
+      "link": "https://tsbirthdaybliss.netlify.app/",
+      "desc": "This is a beautiful, mobile-first birthday surprise website designed to make your bestie feel extra special on her birthday! It features smooth animations, floating hearts, sparkles, heartfelt messages, and an interactive wish-making experience.",
+      "category": "Web"
     }
   ],
-  "lastUpdated": "2026-10-16T09:18:54.308366+00:00"
+  "lastUpdated": "2026-11-27T15:52:01.594909+00:00"
 }
