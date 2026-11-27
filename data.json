@@ -71,7 +71,15 @@
       "link": "https://vishal-git-dot.github.io/CodeLogic-SPA/SPA-PROJECT.html",
       "desc": "CodeLogic is a beginner-friendly Single Page Application built with HTML, CSS, and JavaScript. It helps users practice coding logic through interactive challenges, a runnable code editor, progress tracking, and a modern responsive UI — all fully client-side.",
       "category": "Web"
+    },
+    {
+      "id": 1795795034318,
+      "title": "downtime",
+      "img": "assets/desktop-light.jpg",
+      "link": "https://downtime-etacalculator.netlify.app/",
+      "desc": "DownTime is a modern, privacy-first web app that helps you estimate how long a file will take to download — and suggests the best time to start so you avoid peak-hour congestion.",
+      "category": "Web"
     }
   ],
-  "lastUpdated": "2026-11-27T15:55:02.869826+00:00"
+  "lastUpdated": "2026-11-27T15:57:29.029219+00:00"
 }
