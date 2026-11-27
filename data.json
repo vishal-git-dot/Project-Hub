@@ -63,7 +63,15 @@
       "link": "https://tsbirthdaybliss.netlify.app/",
       "desc": "This is a beautiful, mobile-first birthday surprise website designed to make your bestie feel extra special on her birthday! It features smooth animations, floating hearts, sparkles, heartfelt messages, and an interactive wish-making experience.",
       "category": "Web"
+    },
+    {
+      "id": 1795794886622,
+      "title": "codelogic",
+      "img": "assets/code-logic.png",
+      "link": "https://vishal-git-dot.github.io/CodeLogic-SPA/SPA-PROJECT.html",
+      "desc": "CodeLogic is a beginner-friendly Single Page Application built with HTML, CSS, and JavaScript. It helps users practice coding logic through interactive challenges, a runnable code editor, progress tracking, and a modern responsive UI — all fully client-side.",
+      "category": "Web"
     }
   ],
-  "lastUpdated": "2026-11-27T15:52:01.594909+00:00"
+  "lastUpdated": "2026-11-27T15:55:02.869826+00:00"
 }
