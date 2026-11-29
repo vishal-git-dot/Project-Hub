@@ -102,10 +102,11 @@
                         <kbd>/</kbd>
                     </label>
 
-                    <div class="filter-pills" role="group" aria-label="Filter projects">
-                        <button class="pill active" type="button" data-filter="all">All <span class="pill-count" data-count="all">0</span></button>
-                        <button class="pill" type="button" data-filter="Web">Web <span class="pill-count" data-count="Web">0</span></button>
-                        <button class="pill" type="button" data-filter="Apps">Apps <span class="pill-count" data-count="Apps">0</span></button>
+                    <div class="tile-controls" role="group" aria-label="Project cards per row">
+                        <span class="tile-controls-label">Cards per row</span>
+                        <button id="tile-count-decrease" class="tile-count-btn" type="button" aria-label="Show fewer cards per row">−</button>
+                        <output id="tile-count-value" class="tile-count-value" aria-live="polite">2</output>
+                        <button id="tile-count-increase" class="tile-count-btn" type="button" aria-label="Show more cards per row">+</button>
                     </div>
                 </div>
 
