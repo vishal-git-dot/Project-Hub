@@ -3,6 +3,10 @@
 
 const DB_NAME = 'lattice_v8_final';
 const THEME_KEY = 'theme_pref';
+const TILE_COUNT_KEY = 'project_tile_columns';
+const MIN_TILE_COUNT = 2;
+const MAX_TILE_COUNT = 6;
+let tileCount = MIN_TILE_COUNT;
 const LAST_UPDATED_FALLBACK = '06 Oct 2026';
 
 // GitHub Pages + GitHub Actions sync configuration.
@@ -60,6 +64,15 @@ function safeStorageSet(key, value) {
     }
 }
 
+function sortProjectsNewestFirst() {
+    projects.sort((a, b) => {
+        const aId = Number(a.id);
+        const bId = Number(b.id);
+        if (Number.isFinite(aId) && Number.isFinite(bId)) return bId - aId;
+        return 0;
+    });
+}
+
 async function loadProjects() {
     try {
         // Legacy/browser data is kept as a fallback so every project already
@@ -84,6 +97,7 @@ async function loadProjects() {
             // data remains available rather than blanking the archive.
             if (localProjects.length) {
                 projects = localProjects;
+                sortProjectsNewestFirst();
                 showToast('Online project data is unavailable. Showing your saved browser data.', 'error');
                 return true;
             }
@@ -96,6 +110,9 @@ async function loadProjects() {
         localProjects.forEach(project => byId.set(String(project.id), project));
         remoteProjects.forEach(project => byId.set(String(project.id), project));
         projects = Array.from(byId.values());
+
+        // Put the newest project first on every fresh visit (new project IDs are timestamps).
+        sortProjectsNewestFirst();
 
         // Keep the local cache in step with the published data.
         safeStorageSet(DB_NAME, JSON.stringify(projects));
@@ -138,24 +155,21 @@ function render() {
     try {
         errorState.hidden = true;
 
-        const activePill = document.querySelector('.pill.active');
-        const filter = activePill ? activePill.dataset.filter : 'all';
+        const filter = 'all';
         const query = (searchInput.value || '').trim().toLowerCase();
+        grid.style.setProperty('--tile-columns', tileCount);
 
         grid.innerHTML = '';
 
         const filtered = projects.filter(p => {
             const title = String(p.title || '').toLowerCase();
             const description = String(p.desc || '').toLowerCase();
-            const category = String(p.category || '');
-            const matchesCat = filter === 'all' || category === filter;
             const matchesSearch = !query || title.includes(query) || description.includes(query);
-            return matchesCat && matchesSearch;
+            return matchesSearch;
         });
 
         updateStats();
         updateResultStatus(filtered.length, query, filter);
-        updatePillCounts();
 
         if (!filtered.length) {
             emptyState.hidden = false;
@@ -269,18 +283,6 @@ function updateStats() {
     document.getElementById('category-count').textContent = new Set(projects.map(p => p.category).filter(Boolean)).size;
 }
 
-function updatePillCounts() {
-    const counts = {
-        all: projects.length,
-        Web: projects.filter(p => p.category === 'Web').length,
-        Apps: projects.filter(p => p.category === 'Apps').length
-    };
-
-    document.querySelectorAll('.pill-count').forEach(el => {
-        el.textContent = counts[el.dataset.count] ?? 0;
-    });
-}
-
 function updateResultStatus(count, query, filter) {
     const status = document.getElementById('results-status');
     if (!query && filter === 'all') {
@@ -382,6 +384,7 @@ form.addEventListener('submit', (e) => {
 
         if (id) projects = projects.map(p => p.id === parseInt(id, 10) ? data : p);
         else projects.push(data);
+        sortProjectsNewestFirst();
 
         // Save locally immediately so the new project appears without waiting
         // for GitHub Pages to rebuild. GitHub Actions becomes the durable source.
@@ -562,21 +565,33 @@ function clearFormError() {
     el.hidden = true;
 }
 
-// 6. Search / filters
+// 6. Search and project-card layout controls
 searchInput.addEventListener('input', render);
 
-document.querySelectorAll('.pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelector('.pill.active')?.classList.remove('active');
-        btn.classList.add('active');
-        render();
-    });
-});
+const tileCountValue = document.getElementById('tile-count-value');
+const decreaseTileCount = document.getElementById('tile-count-decrease');
+const increaseTileCount = document.getElementById('tile-count-increase');
+
+function applyTileCount(value, persist = true) {
+    const parsed = Number.parseInt(value, 10);
+    // Correct old or invalid saved values automatically; never allow fewer than 2.
+    tileCount = Number.isFinite(parsed)
+        ? Math.min(MAX_TILE_COUNT, Math.max(MIN_TILE_COUNT, parsed))
+        : MIN_TILE_COUNT;
+
+    grid.style.setProperty('--tile-columns', tileCount);
+    tileCountValue.textContent = String(tileCount);
+    decreaseTileCount.disabled = tileCount <= MIN_TILE_COUNT;
+    increaseTileCount.disabled = tileCount >= MAX_TILE_COUNT;
+
+    if (persist) safeStorageSet(TILE_COUNT_KEY, String(tileCount));
+}
+
+decreaseTileCount.addEventListener('click', () => applyTileCount(tileCount - 1));
+increaseTileCount.addEventListener('click', () => applyTileCount(tileCount + 1));
 
 document.getElementById('clear-search').addEventListener('click', () => {
     searchInput.value = '';
-    document.querySelector('.pill.active')?.classList.remove('active');
-    document.querySelector('.pill[data-filter="all"]').classList.add('active');
     render();
     searchInput.focus();
 });
@@ -660,6 +675,7 @@ function initFooterMeta() {
 (function init() {
     initTheme();
     initFooterMeta();
+    applyTileCount(safeStorageGet(TILE_COUNT_KEY, MIN_TILE_COUNT), true);
 
     setTimeout(async () => {
         await loadProjects();
