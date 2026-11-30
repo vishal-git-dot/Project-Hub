@@ -655,7 +655,23 @@ function showFatalError(message) {
     errorState.hidden = false;
 }
 
-// 9. Footer date
+// 9. Back-to-top control
+const backToTopButton = document.getElementById('back-to-top');
+
+function updateBackToTopVisibility() {
+    backToTopButton.classList.toggle('is-visible', window.scrollY > 420);
+}
+
+window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+backToTopButton.addEventListener('click', () => {
+    window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
+});
+updateBackToTopVisibility();
+
+// 10. Footer date
 function initFooterMeta() {
     document.getElementById('current-year').textContent = new Date().getFullYear();
 
@@ -671,7 +687,7 @@ function initFooterMeta() {
     }
 }
 
-// 10. Init
+// 11. Init
 (function init() {
     initTheme();
     initFooterMeta();
